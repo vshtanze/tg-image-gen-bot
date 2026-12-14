@@ -1,5 +1,5 @@
-"""Обработка сообщений от воркера: статусы, результаты, heartbeat и упавшие задачи (DLQ).
-Бот — единственный, кто пишет в Postgres."""
+"""Handles messages from the worker: status, results, heartbeat and dead-lettered tasks (DLQ).
+The bot is the only writer to Postgres."""
 import json
 import logging
 import time
@@ -24,7 +24,7 @@ class Consumers:
         self.bot = bot
         self._last_edit: dict[uuid.UUID, float] = {}
 
-    # --- результаты ----------------------------------------------------------
+    # --- results ----------------------------------------------------------
 
     async def on_result(self, message: AbstractIncomingMessage) -> None:
         async with message.process(requeue=False, ignore_processed=True):
@@ -81,7 +81,7 @@ class Consumers:
             log.exception("delivery failed for task %s", task["id"])
             await ui.edit_or_send(self.bot, chat_id, task["status_message_id"], ui.TEXT_DELIVERY_FAILED)
 
-    # --- статусы / прогресс --------------------------------------------------
+    # --- status / progress --------------------------------------------------
 
     async def on_status(self, message: AbstractIncomingMessage) -> None:
         async with message.process(requeue=False, ignore_processed=True):
@@ -92,7 +92,7 @@ class Consumers:
 
             if state == "processing":
                 if not await db.mark_processing(task_id, int(data.get("attempt") or 1)):
-                    return  # задача уже завершена
+                    return  # task already finished
                 now = time.monotonic()
                 progress = float(data.get("progress") or 0)
                 last = self._last_edit.get(task_id)
@@ -125,7 +125,7 @@ class Consumers:
                 info={k: v for k, v in data.items() if k not in ("worker_id", "current_task")},
             )
 
-    # --- задачи, исчерпавшие попытки -----------------------------------------
+    # --- tasks that ran out of attempts -----------------------------------------
 
     async def on_dead_letter(self, message: AbstractIncomingMessage) -> None:
         async with message.process(requeue=False, ignore_processed=True):

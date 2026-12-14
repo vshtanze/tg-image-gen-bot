@@ -1,3 +1,4 @@
+# User-facing Telegram texts are in Russian on purpose (the bot audience is Russian-speaking).
 import logging
 
 from aiogram import Bot
@@ -37,6 +38,7 @@ TEXT_TOO_LONG = "Слишком длинное описание — уложис
 TEXT_OFFLINE = "Генератор сейчас выключен. Попробуй позже."
 TEXT_PAUSED = "Генератор сейчас занят (на паузе). Попробуй чуть позже."
 TEXT_BUSY = "Дождись, пока закончится предыдущая картинка 🙂"
+TEXT_ENQUEUING = "⏳ Ставлю в очередь…"
 TEXT_QUEUED = "⏳ В очереди: {pos}"
 TEXT_ENQUEUE_FAILED = "Не получилось поставить задачу в очередь, попробуй ещё раз."
 TEXT_PROCESSING = "🎨 Рисую…\n{bar}"

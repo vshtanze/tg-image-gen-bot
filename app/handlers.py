@@ -26,10 +26,10 @@ async def on_stats(message: Message, app: App) -> None:
     if message.from_user.id not in app.cfg.admin_ids:
         return
     ready, alive = await app.db.worker_state(app.cfg.worker_offline_after_sec)
-    worker = "готов" if ready else ("на паузе / ComfyUI недоступен" if alive else "офлайн")
-    lines = [f"Воркер: {worker}", "", "За 24 часа:"]
+    worker = "ready" if ready else ("paused / ComfyUI down" if alive else "offline")
+    lines = [f"Worker: {worker}", "", "Last 24h:"]
     for row in await app.db.stats():
-        avg = f", ср. {row['avg_time']} с" if row["avg_time"] is not None else ""
+        avg = f", avg {row['avg_time']} s" if row["avg_time"] is not None else ""
         lines.append(f"  {row['state']}: {row['cnt']}{avg}")
     await message.answer("\n".join(lines))
 
@@ -39,7 +39,7 @@ async def on_prompt(message: Message, app: App) -> None:
     cfg = app.cfg
     user = message.from_user
     if await app.db.upsert_user(user.id, user.username, user.first_name):
-        return  # забанен — молча игнорируем
+        return  # banned: ignore silently
 
     prompt = message.text.strip()
     if not prompt:
@@ -75,7 +75,7 @@ async def on_prompt(message: Message, app: App) -> None:
     negative = cfg.gen_negative
 
     await app.db.create_task(task_id, user.id, message.chat.id, prompt, negative, params, object_key)
-    status = await message.answer("⏳ Ставлю в очередь…", reply_to_message_id=message.message_id)
+    status = await message.answer(ui.TEXT_ENQUEUING, reply_to_message_id=message.message_id)
     await app.db.set_status_message(task_id, status.message_id)
 
     payload = {

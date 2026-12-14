@@ -8,8 +8,8 @@ from .config import Config
 
 
 class Storage:
-    """S3 (SeaweedFS). Бот читает картинки по внутреннему адресу,
-    а воркеру выдаёт presigned PUT-ссылку на адрес в VPN — у воркера нет S3-ключей."""
+    """S3 (SeaweedFS). The bot reads images via the internal address and gives the worker
+    a presigned PUT URL on the VPN/LAN address, so the worker has no S3 keys."""
 
     def __init__(self, cfg: Config):
         common = dict(

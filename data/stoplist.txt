@@ -1,7 +1,8 @@
-# Стоп-лист промптов. Одно слово или фраза на строку.
-# `*` в конце — совпадение по началу слова (porn* ловит porno, pornographic).
-# Регистр, ё/е, leet (n00d) и пунктуация нормализуются автоматически.
-# Список стартовый — дополняй по тому, что увидишь в prompt_rejections и в результатах.
+# Prompt stop list. One word or phrase per line.
+# Trailing `*` = word-prefix match (porn* matches porno, pornographic).
+# Case, Cyrillic yo/e, leetspeak and punctuation are normalized automatically.
+# Russian words below are intentional: users write prompts in Russian too.
+# Starter list: extend it based on prompt_rejections and actual results.
 
 nsfw
 nude*

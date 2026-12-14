@@ -5,7 +5,7 @@ from dataclasses import dataclass
 def _req(name: str) -> str:
     value = os.environ.get(name, "").strip()
     if not value:
-        raise RuntimeError(f"Не задана переменная окружения {name}")
+        raise RuntimeError(f"Environment variable {name} is not set")
     return value
 
 

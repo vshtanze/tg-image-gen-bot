@@ -1,7 +1,7 @@
-"""Первый рубеж цензуры: проверка текста промпта до постановки в очередь.
+"""First moderation layer: checks the prompt text before it is queued.
 
-Правила — в data/stoplist.txt (по слову/фразе на строку, `*` в конце — совпадение по началу слова).
-Это простой фильтр: второй рубеж — NSFW-классификатор картинки на воркере.
+Rules live in data/stoplist.txt (one word/phrase per line, trailing `*` = word-prefix match).
+This is a simple filter; the second layer is the NSFW image classifier on the worker.
 """
 import re
 import unicodedata
@@ -13,10 +13,10 @@ _LEET = str.maketrans({"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t
 def normalize(text: str) -> str:
     t = unicodedata.normalize("NFKC", text).lower().replace("ё", "е")
     t = t.translate(_LEET)
-    t = re.sub(r"[^\w\s]", " ", t)          # пунктуация -> пробел
+    t = re.sub(r"[^\w\s]", " ", t)          # punctuation -> space
     t = re.sub(r"(.)\1{2,}", r"\1\1", t)    # "nuuuude" -> "nuude"
     t = re.sub(r"\s+", " ", t).strip()
-    # "n u d e" / "n.u.d.e" -> "nude": склеиваем цепочки одиночных букв
+    # "n u d e" / "n.u.d.e" -> "nude": join runs of single letters
     return re.sub(r"(?<!\w)(\w)(?: (?=\w(?!\w)))", r"\1", t)
 
 

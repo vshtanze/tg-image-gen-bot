@@ -1,42 +1,43 @@
-# bot — Telegram-бот генерации картинок
+# bot — Telegram image generation bot
 
-Python 3.12, aiogram 3, aio-pika, asyncpg, boto3. Запускается в Docker из репозитория `infra`
-(`docker compose up -d --build bot`), все настройки — в `infra/.env`.
+Python 3.12, aiogram 3, aio-pika, asyncpg, boto3. Runs in Docker from the `infra` repo
+(`docker compose up -d --build bot`); all settings live in `infra/.env`.
 
-## Что делает
+## What it does
 
-1. Принимает текст → проверяет стоп-листом (`data/stoplist.txt`).
-2. Проверяет, что воркер онлайн и не на паузе (по heartbeat), и что у юзера нет активной задачи.
-3. Пишет задачу в Postgres (`QUEUED`), кладёт в RabbitMQ `gen.tasks` вместе с presigned-ссылкой
-   на загрузку картинки в S3.
-4. Слушает `gen.status` → обновляет сообщение с прогресс-баром (не чаще раза в 3 с).
-5. Слушает `gen.results` → `DONE`, забирает картинку из S3 и шлёт юзеру; или `FAILED`/`BLOCKED`.
-6. Слушает `gen.tasks.dlq` → задачи, упавшие 3 раза, помечаются `FAILED`.
-7. Слушает `gen.heartbeat` → таблица `worker_status`.
+1. Receives text and checks it against the stop list (`data/stoplist.txt`).
+2. Checks that the worker is online and not paused (via heartbeat), and that the user has no active task.
+3. Writes the task to Postgres (`QUEUED`) and publishes it to RabbitMQ `gen.tasks` together with a
+   presigned URL for uploading the image to S3.
+4. Consumes `gen.status` and updates the progress-bar message (at most once every 3 s).
+5. Consumes `gen.results`: `DONE` -> fetches the image from S3 and sends it; or `FAILED`/`BLOCKED`.
+6. Consumes `gen.tasks.dlq`: tasks that failed 3 times are marked `FAILED`.
+7. Consumes `gen.heartbeat` -> table `worker_status`.
 
-Бот — единственный писатель в Postgres. Воркер к базе доступа не имеет.
+The bot is the only writer to Postgres. The worker has no database access.
+User-facing Telegram texts (`app/ui.py`) are in Russian on purpose.
 
-## Команды
+## Commands
 
-- `/start`, `/help` — подсказка.
-- `/stats` — для `ADMIN_IDS`: статус воркера и задачи за сутки.
+- `/start`, `/help` — usage hint.
+- `/stats` — for `ADMIN_IDS`: worker status and tasks for the last 24h.
 
-## Структура
+## Layout
 
 ```
 app/
-  main.py        запуск: БД, S3, RabbitMQ, консьюмеры, polling
-  handlers.py    команды и приём промпта
-  consumers.py   обработка сообщений от воркера
-  topology.py    схема очередей (одинаковая с worker!)
-  db.py          запросы к Postgres
-  storage.py     S3: presigned PUT, чтение картинок
-  censor.py      нормализация и стоп-лист
-  ui.py          тексты и прогресс-бар
+  main.py        startup: DB, S3, RabbitMQ, consumers, polling
+  handlers.py    commands and prompt intake
+  consumers.py   messages from the worker
+  topology.py    queue layout (must match the worker!)
+  db.py          Postgres queries
+  storage.py     S3: presigned PUT, reading images
+  censor.py      normalization and stop list
+  ui.py          texts and progress bar
 data/stoplist.txt
 ```
 
-## Локальный запуск без Docker
+## Running locally without Docker
 
 ```bash
 python -m venv .venv && . .venv/bin/activate

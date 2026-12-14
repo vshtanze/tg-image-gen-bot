@@ -21,7 +21,7 @@ class Db:
     # --- users ---------------------------------------------------------------
 
     async def upsert_user(self, user_id: int, username: str | None, first_name: str | None) -> bool:
-        """Создаёт/обновляет пользователя. Возвращает True, если он забанен."""
+        """Create/update the user. Returns True if the user is banned."""
         row = await self.pool.fetchrow(
             """
             INSERT INTO users (id, username, first_name) VALUES ($1, $2, $3)
@@ -111,7 +111,7 @@ class Db:
         height: int | None,
         extra_params: dict,
     ) -> bool:
-        """Переводит задачу в DONE. False — если задача уже была в финальном состоянии (дубль)."""
+        """Move the task to DONE. False if it was already in a final state (duplicate)."""
         row = await self.pool.fetchrow(
             """
             UPDATE tasks
@@ -180,7 +180,7 @@ class Db:
         )
 
     async def worker_state(self, offline_after_sec: int) -> tuple[bool, bool]:
-        """(есть ли готовый воркер, есть ли вообще живой воркер)."""
+        """(is any worker ready, is any worker alive at all)."""
         row = await self.pool.fetchrow(
             """
             SELECT coalesce(bool_or(NOT paused AND comfy_ok), false) AS ready,
