@@ -1,0 +1,38 @@
+# Стоп-лист промптов. Одно слово или фраза на строку.
+# `*` в конце — совпадение по началу слова (porn* ловит porno, pornographic).
+# Регистр, ё/е, leet (n00d) и пунктуация нормализуются автоматически.
+# Список стартовый — дополняй по тому, что увидишь в prompt_rejections и в результатах.
+
+nsfw
+nude*
+naked
+nudity
+porn*
+sex
+sexy
+sexual*
+hentai
+erotic*
+fetish*
+genital*
+penis
+vagina
+nipple*
+topless
+bottomless
+lingerie
+explicit
+gore
+gory
+
+голая
+голый
+голые
+голую
+обнажен*
+порн*
+секс*
+эрот*
+хентай
+фетиш*
+гениталии
